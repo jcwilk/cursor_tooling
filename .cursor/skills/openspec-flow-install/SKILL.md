@@ -34,6 +34,7 @@ disable-model-invocation: true
    .cursor/skills/osf-explore/
    .cursor/skills/osf-explain/
    .cursor/skills/osf-propose/   # include reference/concepts.md
+   .cursor/skills/osf-refine/    # optional pressure-test; hands off to osf-propose
    .cursor/skills/osf-apply-changes/
    .cursor/skills/persist/
    .cursor/agents/osf-apply-start.md
@@ -95,6 +96,7 @@ TGT="/absolute/path/to/target/project"
 rsync -a --delete "$REF/.cursor/skills/osf-explore/" "$TGT/.cursor/skills/osf-explore/"
 rsync -a --delete "$REF/.cursor/skills/osf-explain/" "$TGT/.cursor/skills/osf-explain/"
 rsync -a --delete "$REF/.cursor/skills/osf-propose/" "$TGT/.cursor/skills/osf-propose/"
+rsync -a --delete "$REF/.cursor/skills/osf-refine/" "$TGT/.cursor/skills/osf-refine/"
 rsync -a --delete "$REF/.cursor/skills/osf-apply-changes/" "$TGT/.cursor/skills/osf-apply-changes/"
 rsync -a --delete "$REF/.cursor/skills/persist/" "$TGT/.cursor/skills/persist/"
 # Reference-only paths excluded from default sync:

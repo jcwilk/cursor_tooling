@@ -4,6 +4,12 @@ All notable changes to this **OpenSpec Flow reference bundle** (docs under this 
 
 The **canonical bundle version** for install/upgrade checks is **`OPENSPEC_FLOW_VERSION`** in the YAML front matter of **`OPENSPEC_FLOW.md`**. This file is a human-readable history; when you cut a release, **bump `OPENSPEC_FLOW_VERSION` and add an entry below** so consumers can compare versions.
 
+## [1.8.0] — 2026-10-31
+
+### Added
+
+- **`/osf-refine`** — optional, read-only pressure pass on one change. Returns unnumbered obvious fixes plus numbered yes/no decisions (`**1.)**`). When the human settles the list, the same turn follows **`/osf-propose`** and applies only what they accepted. Propagated by **`/openspec-flow-install`**. Not part of the default flow narrative.
+
 ## [1.7.2] — 2026-10-12
 
 ### Changed
