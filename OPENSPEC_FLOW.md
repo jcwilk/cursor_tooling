@@ -1,5 +1,5 @@
 ---
-OPENSPEC_FLOW_VERSION: "1.8.0"
+OPENSPEC_FLOW_VERSION: "1.9.0"
 OPENSPEC_CLI_PACKAGE: "@fission-ai/openspec"
 description: |
   Human-facing overview plus machine-readable bundle version for the OpenSpec Flow
@@ -17,7 +17,7 @@ OpenSpec ([Fission-AI/OpenSpec](https://github.com/Fission-AI/OpenSpec)) is the 
 ## Prerequisites
 
 - **Node.js** 20.19+ to run the OpenSpec CLI.
-- **Cursor** (recommended), with **Task subagents** for **`osf-apply-*`**.
+- **Cursor** (recommended), with **Task subagents** for **`osf-apply-*`** and **`osf-refine`**.
 - **Git** for version control; branch and worktree choice is a **human precondition** before apply—not something OSF apply skills create.
 
 ```bash
@@ -87,17 +87,22 @@ Each requirement uses `### Requirement: <Name>` and at least one `#### Scenario:
 | **`/osf-explore`** | Skill | Read-only thinking partner; conversation only — no file writes (including change artifacts under `openspec/changes/`). Durable capture via **`/osf-propose`**. |
 | **`/osf-propose`** | Skill | Create or refine a change under `openspec/changes/<name>/`, validate, persist. |
 | **`/osf-explain`** | Skill | Short fixed debrief: metadata → **Spec delta shape** → **Ambiguities** → **Apply scope at shipping** → **Quick read** → **Decide**. |
+| **`/osf-refine`** | Skill (thin) | Spawns Task subagent **`osf-refine`** and relays one reply sheet. Does not embed the pass procedure. |
+| **`osf-refine`** | Subagent | One read-only pressure-test pass; stops at the reply sheet. Task-only; **`model: composer-2.5`**. |
+| **`/osf-auto-refine`** | Skill | Orchestrates sequential refine → parent **`/osf-propose`** cycles for one in-flight change. Does not archive, apply, or merge. |
 | **`/osf-apply-changes`** | Skill | Spawns **`osf-apply-start`** (Task-only) workers. |
 | **`/osf-apply-start`** | Subagent | Implements one approved change on the **current branch** (working branch). |
 | **`/osf-apply-finish`** | Subagent | Verify, archive on working branch, commit, push working branch (default-branch merge explicit opt-in only). |
 | **`/osf-apply-abort`** | Subagent | Stop safely; preserve investigation; debrief human. |
 
-**`osf-apply-*`** MUST run via the Task tool; do not replay **`.cursor/agents/osf-apply-*.md`** in the parent thread (see **`osf-apply-changes`** and **`AGENTS.md`**).
+**`osf-apply-*`** and **`osf-refine`** MUST run via the Task tool; do not replay **`.cursor/agents/osf-apply-*.md`** or **`.cursor/agents/osf-refine.md`** in the parent thread (see **`osf-apply-changes`**, **`osf-auto-refine`**, **`osf-refine`**, and **`AGENTS.md`**).
+
+Refine uses the same orchestration split as apply. **`/osf-auto-refine`** is the parent loop (spawn worker → wait → settle through **`/osf-propose`** → repeat). **`osf-refine`** is the Task worker that owns the pass and stops at the reply sheet, so the reviewer does not write the change it reviews. The thin **`/osf-refine`** skill is the manual single-pass entry: spawn and relay only. Neither refine entry archives or applies.
 
 ## Standard flow
 
 1. **Explore (optional):** **`/osf-explore`** to clarify intent without coding.
-2. **Shape:** **`/osf-propose`** captures `proposal.md`, `design.md`, deltas, `tasks.md`.
+2. **Shape:** **`/osf-propose`** captures `proposal.md`, `design.md`, deltas, `tasks.md`. Optional afterward: **`/osf-refine`** (one Task pass) or **`/osf-auto-refine`** (sequential refine → propose until stop). Both leave the change in-flight.
 3. **Apply:** **`/osf-apply-changes`** → **`osf-apply-start`** on the **current branch** (branch/worktree already chosen by the human).
 4. **Finish:** **`osf-apply-finish`** archives on the working branch, reconciles **`openspec/specs/`** there, commits, and pushes the working branch — or **`osf-apply-abort`** when intent must be revised. Default-branch integration is explicit opt-in only.
 
@@ -111,6 +116,8 @@ Slash commands are **lanes** with distinct writable scope. Crossing lanes withou
 |------------|----------|
 | **`/osf-propose`** → direct edits outside the active `openspec/changes/<name>/` folder (skills, agents, bundle docs, application code) | ❌ Record targets in change artifacts; implement via apply after review |
 | **`/osf-propose`** → artifacts under `openspec/changes/<name>/` only | ✅ |
+| **`/osf-refine`** or **`/osf-auto-refine`** → archive, apply workers, living-spec reconciliation, or merge | ❌ Reply sheet or settled in-flight change only; apply is a separate human directive |
+| **`/osf-auto-refine`** → active change artifacts through parent **`/osf-propose`** | ✅ |
 | Bundle/integration paths → edit after human approval via **`tasks.md`** in **`/osf-apply-changes`** | ✅ |
 
 ## Apply-complete vs archive-complete

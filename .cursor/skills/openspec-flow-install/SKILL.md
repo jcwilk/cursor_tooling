@@ -34,9 +34,11 @@ disable-model-invocation: true
    .cursor/skills/osf-explore/
    .cursor/skills/osf-explain/
    .cursor/skills/osf-propose/   # include reference/concepts.md
-   .cursor/skills/osf-refine/    # optional pressure-test; hands off to osf-propose
+   .cursor/skills/osf-refine/         # thin single-pass spawn of osf-refine; pass procedure is not in this skill
+   .cursor/skills/osf-auto-refine/    # sequential refine → propose orchestrator; no archive or apply
    .cursor/skills/osf-apply-changes/
    .cursor/skills/persist/
+   .cursor/agents/osf-refine.md       # Task worker; full read-only pass; stops at the reply sheet
    .cursor/agents/osf-apply-start.md
    .cursor/agents/osf-apply-finish.md
    .cursor/agents/osf-apply-abort.md
@@ -70,7 +72,8 @@ disable-model-invocation: true
 1. **Backup** — Suggest `git status` clean or commit WIP; optionally duplicate modified skills to a branch.
 2. **Replace** bundle files with reference copies for **Propagated to consumer targets** only (same relpaths). **Do not** push updates to **Reference repository only** paths. If the human customized a skill, **diff first** — merge customizations explicitly rather than silently overwriting (stop and ask if unclear).
 3. **Bump recorded version:** Target **`OPENSPEC_FLOW_VERSION`** MUST match reference after upgrade.
-4. **`concepts.md`:** Prefer reference copy; If the human refreshed concepts from upstream independently, reconcile with their consent.
+4. **Refine assets:** Replace **`.cursor/skills/osf-refine/`** with the thin spawn-only skill (rsync `--delete` on that directory drops a monolithic pass left in the skill). Install **`.cursor/agents/osf-refine.md`** and **`.cursor/skills/osf-auto-refine/`**. After upgrade, the consumer skill MUST NOT remain the authoritative copy of the full refine pass; that procedure lives only in the refine Task worker.
+5. **`concepts.md`:** Prefer reference copy; If the human refreshed concepts from upstream independently, reconcile with their consent.
 
 ## Drift-only check
 
@@ -97,12 +100,14 @@ rsync -a --delete "$REF/.cursor/skills/osf-explore/" "$TGT/.cursor/skills/osf-ex
 rsync -a --delete "$REF/.cursor/skills/osf-explain/" "$TGT/.cursor/skills/osf-explain/"
 rsync -a --delete "$REF/.cursor/skills/osf-propose/" "$TGT/.cursor/skills/osf-propose/"
 rsync -a --delete "$REF/.cursor/skills/osf-refine/" "$TGT/.cursor/skills/osf-refine/"
+rsync -a --delete "$REF/.cursor/skills/osf-auto-refine/" "$TGT/.cursor/skills/osf-auto-refine/"
 rsync -a --delete "$REF/.cursor/skills/osf-apply-changes/" "$TGT/.cursor/skills/osf-apply-changes/"
 rsync -a --delete "$REF/.cursor/skills/persist/" "$TGT/.cursor/skills/persist/"
 # Reference-only paths excluded from default sync:
 #   .cursor/skills/openspec-flow-install/
 #   CHANGELOG.md
 rm -f "$TGT/.cursor/build-local-tools.sh"   # legacy path cleanup only
+install -m644 "$REF/.cursor/agents/osf-refine.md" "$TGT/.cursor/agents/"
 install -m644 "$REF/.cursor/agents/osf-apply-"*.md "$TGT/.cursor/agents/"
 install -m644 "$REF/OPENSPEC_FLOW.md" "$TGT/OPENSPEC_FLOW.md"
 # AGENTS.md and README.md: merge manually or copy if absent

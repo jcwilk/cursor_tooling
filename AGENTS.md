@@ -35,13 +35,13 @@ Higher-level narrative, vocabulary, and slash-command overview: **`OPENSPEC_FLOW
 ## Cursor integration and nomenclature
 
 - **Chat skills** live under **`.cursor/skills/*/SKILL.md`** — they steer the conversational agent’s procedure.
-- **Task agents** live under **`.cursor/agents/<name>.md`** — Cursor runs them via the **Task** tool with **`subagent_type`** equal to **`name`**. Opening an agent definition and replaying its steps in the parent thread **breaks isolation**; do not inline **`osf-apply-*`** workflows as a substitute for Task delegation.
-- In this bundle, OpenSpec workflow artifacts use the **`osf-*`** prefix — skills at **`.cursor/skills/osf-*/SKILL.md`** and apply/finish/abort agents at **`.cursor/agents/osf-apply-*.md`**. Consumers may rely on that naming when installing the bundle.
+- **Task agents** live under **`.cursor/agents/<name>.md`** — Cursor runs them via the **Task** tool with **`subagent_type`** equal to **`name`**. Opening an agent definition and replaying its steps in the parent thread **breaks isolation**; do not inline **`osf-apply-*`** or **`osf-refine`** workflows as a substitute for Task delegation.
+- In this bundle, OpenSpec workflow artifacts use the **`osf-*`** prefix — skills at **`.cursor/skills/osf-*/SKILL.md`**, apply/finish/abort agents at **`.cursor/agents/osf-apply-*.md`**, and the refine worker at **`.cursor/agents/osf-refine.md`**. Consumers may rely on that naming when installing the bundle.
 
-**OSF apply workers MUST use Tasks:**
+**OSF apply and refine workers MUST use Tasks:**
 
-- **`osf-apply-start`**, **`osf-apply-finish`**, and **`osf-apply-abort`** MUST be invoked via the **Task** tool with the matching **`subagent_type`**. Do not read **`.cursor/agents/osf-*.md`** and replay them in the parent thread.
-- Follow **`.cursor/skills/osf-apply-changes/SKILL.md`**.
+- **`osf-apply-start`**, **`osf-apply-finish`**, **`osf-apply-abort`**, and **`osf-refine`** MUST be invoked via the **Task** tool with the matching **`subagent_type`**. Do not read **`.cursor/agents/osf-*.md`** and replay them in the parent thread. Parent-thread replay of **`osf-refine`** is not a refine pass.
+- Apply orchestration: **`.cursor/skills/osf-apply-changes/SKILL.md`**. Refine: **`.cursor/skills/osf-refine/SKILL.md`** (single pass, spawn-only) and **`.cursor/skills/osf-auto-refine/SKILL.md`** (multi-pass loop).
 
 ## Git branches and default branch
 

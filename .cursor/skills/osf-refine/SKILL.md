@@ -1,84 +1,48 @@
 ---
 name: osf-refine
-description: Pressure-test one OpenSpec change under `openspec/changes/<name>/` against the code and living specs, then return obvious fixes plus a short numbered list of yes/no decisions the human can answer in shorthand. Use when the user says `/osf-refine`, attaches this skill, or asks to comb a proposal for ambiguities, overreach, inconsistencies, or incoherencies. Read-only; hands off to `/osf-propose` once the human settles the list.
+description: Spawn one read-only refine pass for an OpenSpec change and relay the reply sheet. Use when the user says `/osf-refine`, attaches this skill, or asks for a single pressure-test pass. Does not contain the pass procedure; the Task subagent `osf-refine` does.
 disable-model-invocation: true
 ---
 
-# `/osf-refine` — pressure-test a change, return decisions
+# `/osf-refine` — one pass, spawn only
 
-One invocation is **one pass**: read the change against reality, rank what would mislead an implementer, hand back a reply sheet. The human answers in shorthand; accepted answers land via **`/osf-propose`**. Expect several passes on the same change.
+This skill is **spawn and relay**. It does not contain the pressure-test procedure. One human request is **one** Task.
 
-Usually invoked with nothing but a change name — sometimes not even that. Resolve scope the way **`/osf-explain`** does: named change, else the most recently modified non-archived folder under `openspec/changes/` (say which one you picked).
+The pass lives only in **`.cursor/agents/osf-refine.md`**, and that file is **not** run by reading it here. The worker returns a reply sheet and stops. It does not edit the change.
 
-## Read-only
+## Non-negotiable: Task-only
 
-Never edit, create, or delete files from this skill — including the change folder. The output is conversation. Writes happen in the **`/osf-propose`** turn that follows.
+- Spawn **`osf-refine` only** via the **Task** tool with **`subagent_type: osf-refine`**.
+- Set **`model`** to **`composer-2.5`**. If that slug is not available, **stop** and tell the human the required profile is **`composer-2.5`**. Do not substitute **`composer-2.5-fast`** or any other model without human direction. Do not start the pass.
+- **Do not** read **`.cursor/agents/osf-refine.md`** and replay the pass in this thread. Parent-thread replay is not a refine pass.
+- Do not copy ranking rules, the reply-sheet template, or the clean-pass procedure into this skill or into a homemade pass. The worker owns that text.
+- Wait until the Task returns before treating the pass as done. Do not spawn a second refine worker for the same request.
 
-## The pass
+## Resolve scope
 
-Read `proposal.md`, `design.md`, every `specs/<capability>/spec.md`, and `tasks.md`. Then read the **code and living specs** the change claims to describe. An item that cites no artifact is not an item; an item claiming something about current behavior cites a path.
+Usually invoked with a change name — sometimes not even that. Use the named change. If none is named, take the most recently modified non-archived folder under `openspec/changes/` and say which one you picked.
 
-Also run, and surface failures verbatim:
+## Spawn
 
-```bash
-npx @fission-ai/openspec@latest validate "<name>" --type change
-```
+Prompt must be **self-contained**:
 
-Name the artifacts that do not exist yet rather than inventing their contents. Mid-shaping changes with no deltas or tasks are normal input here.
+- Repository root (absolute path).
+- Change name.
+- Instruction: one read-only pass; return the reply sheet; do not edit files; do not run **`/osf-propose`**.
+- Any decisions the human already marked settled, listed as closed.
 
-**What counts.** Ambiguity an implementer would resolve by guessing. Overreach — the spec claiming more than the design or the tasks deliver. Contradiction between artifacts, or between an artifact and the code. Requirements that survive archive still demanding a retired world. Not wording nits.
+Then **relay the worker's reply sheet** to the human. Do not paraphrase validation failures or replace the sheet with a summary. If the sheet is the clean-pass line, relay that line.
 
-**Rank by the cost of being wrong at apply time.** At most five items. Four bullets describing one undecided scope are one item. **Return the real count** — two material issues means two items. Padding hides the exit condition, which is "nothing here would change what gets built."
+## After the sheet
 
-## Sorting fixes from decisions
+This skill does not edit the change. The subagent must not be asked to write artifacts.
 
-An item is an **obvious fix** when only one reading survives contact with the code or living specs and the alternative is a behavior change nobody asked for. Blind acceptance should be an improvement; if the human has to think, it is a decision.
+When the human later settles the sheet (shorthand such as `1 yes, 2 no`, objections to named fixes, bare approval covering uncontested fixes), proposal shaping is a **parent** **`/osf-propose`** turn — not another copy of the pass, and not work inside the refine worker. Do not start that propose turn before the human has answered. Do not archive, apply, or merge from this skill.
 
-Everything else is **one yes/no question**. Two decisions in one item means splitting it, or keeping only the one that unblocks the other. When a third path genuinely exists, say so in the explanation — do not turn the lead line into a menu.
-
-## Output
-
-Lead with the fixes as a flat bullet list, nested bullets for evidence and grouping. No numbers. Then numbered decisions.
-
-Each decision is three parts:
-
-1. **Lead line** — a numbered yes/no question in **active voice**, as short as it can be and still be answerable. The question is the whole point; the human should often answer without reading further.
-2. **Consequence** — one or two sentences on what yes writes and what stays untouched.
-3. **Explanation** — inverted pyramid, so the first sentences usually suffice. Why this is live, what the artifacts currently say, what breaks under the other reading.
-
-Headers make the eye travel too far. Lead lines are bold paragraphs anchored with `**1.)**`, `**2.)**`, and so on. Do not restate the reply grammar beyond the two labels below.
-
-```markdown
-Obvious fixes:
-
-- <fix stated as the edit to make>
-  - <evidence: artifact, requirement name, or path>
-  - <second piece of evidence, or a related requirement folded into this fix>
-- <second fix>
-
-**1.)** <Yes/no question in active voice?>
-
-Yes <what it writes>. <What stays as it is.>
-
-<Why it matters. What the artifacts say now. What the other reading costs.>
-
-**2.)** <Yes/no question in active voice?>
-
-Yes <what it writes>.
-
-<Explanation, most important sentence first.>
-```
-
-When the pass is clean, say so in a line and skip the scaffolding.
-
-## Reply and handoff
-
-The human answers like `1 yes, 2 no, skip 3`, and objects to fixes by naming them. Bare approval covers the fixes.
-
-**Hand off automatically.** Once every surfaced decision has an answer and no fix is contested, do not ask permission for the next step — read and follow **`.cursor/skills/osf-propose/SKILL.md`**, applying exactly what the human accepted, and dropping anything skipped or refused. Partial answers mean waiting; a request for another pass means running this skill again on the updated change.
+For an unattended multi-pass loop, the human uses **`/osf-auto-refine`** instead of repeating this skill by hand.
 
 ## Reference
 
-- `.cursor/skills/osf-propose/SKILL.md` — where accepted outcomes get written
-- `.cursor/skills/osf-explain/SKILL.md` — fixed close-out debrief; scope resolution matches
-- `OPENSPEC_FLOW.md` → "What a spec actually is" — the bar an item is judged against
+- Worker: **`.cursor/agents/osf-refine.md`** (Task-only; do not replay).
+- Orchestrator: **`.cursor/skills/osf-auto-refine/SKILL.md`**.
+- Settlement: **`.cursor/skills/osf-propose/SKILL.md`**.

@@ -4,6 +4,20 @@ All notable changes to this **OpenSpec Flow reference bundle** (docs under this 
 
 The **canonical bundle version** for install/upgrade checks is **`OPENSPEC_FLOW_VERSION`** in the YAML front matter of **`OPENSPEC_FLOW.md`**. This file is a human-readable history; when you cut a release, **bump `OPENSPEC_FLOW_VERSION` and add an entry below** so consumers can compare versions.
 
+## [1.9.0] — 2026-11-22
+
+### Changed
+
+- **BREAKING — `/osf-refine` lane** — the full pressure-test pass moves to Task subagent **`osf-refine`**, spawned with **`model: composer-2.5`**. If that slug is unavailable, stop and report it; do not substitute another model. The worker stops at the reply sheet. The old automatic **`/osf-propose`** handoff now runs in the **parent** after settlement, so the reviewer does not write the change it reviews. The **`/osf-refine`** skill is spawn-only and relays the sheet.
+
+### Added
+
+- **`/osf-auto-refine`** — orchestrates sequential refine → parent propose cycles until a clean pass (`Nothing here would change what gets built.`), a core-crossroad pause, or the human says stop. Does not archive, apply, or merge. Each propose pass persists under normal **`/osf-propose`** rules. Refs #1.
+
+### Notes for consumers
+
+Upgrading from 1.8.x: install replaces the monolithic refine skill with the thin spawn-only skill, and adds **`.cursor/agents/osf-refine.md`** plus **`.cursor/skills/osf-auto-refine/`**. Do not keep a second copy of the pass in the skill. Proposal shaping after a refine sheet is the parent's job.
+
 ## [1.8.0] — 2026-10-31
 
 ### Added
