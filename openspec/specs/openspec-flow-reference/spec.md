@@ -100,26 +100,6 @@ Approved task lists MUST distinguish work required for the current change from w
 - **THEN** those items MUST appear under required groupings for the change
 - **AND** MUST NOT be placed under headings that imply optional or follow-up status for in-scope work
 
-### Requirement: Apply-complete distinct from merge-complete
-
-OSF documentation and workers MUST treat archival reconciliation success as distinct from apply-complete when the approved task list includes operational delivery or live verification obligations, or when uncommitted or untracked worktree changes attributable to the apply unit remain unresolved. Apply-complete REQUIRES archive-complete plus class-appropriate evidence (or authorized override) for every non-deferred task, and REQUIRES that apply-attributable worktree leftovers have been incorporated into the delivered change or discarded. OSF MUST NOT describe an apply unit as apply-complete while those leftovers remain. Archive-complete means living behavioral specifications are reconciled on the working branch through OSF archival; it does not require integration into the repository default branch.
-
-#### Scenario: Merge without operational proof
-- **WHEN** a change archives while non-deferred operational tasks lack evidence or authorized override
-- **THEN** OSF MUST NOT describe the apply unit as apply-complete
-- **AND** reviewers relying on the task list and debrief MUST be able to see either execution evidence or an abort blocker
-
-#### Scenario: Merge with unresolved apply-attributable leftovers
-- **WHEN** a change archives while uncommitted or untracked worktree changes attributable to the apply unit remain
-- **THEN** OSF MUST NOT describe the apply unit as apply-complete
-- **AND** the finish debrief MUST surface those leftovers as unresolved hygiene rather than as an authorized success warning alone
-
-#### Scenario: Unrelated concurrent dirt does not deny apply-complete
-- **WHEN** the only remaining worktree dirt is attributed to unrelated concurrent work outside the apply unit
-- **AND** operational evidence obligations are otherwise satisfied
-- **THEN** OSF MAY describe the apply unit as apply-complete
-- **AND** the debrief MUST note the excluded paths so humans can see what was left untouched
-
 ### Requirement: Debrief vocabulary for incomplete versus deferred work
 
 Human-facing OSF debriefs MUST reserve optional or deferred wording for tasks explicitly recorded as deferred by intent, and MUST NOT label skipped required work as optional follow-up.
@@ -272,26 +252,6 @@ Human-facing whole-change debriefs MUST include a concise characterization of wh
 - **WHEN** a change updates process or bundle guidance without specification requirement deltas
 - **THEN** the delta-shape section MUST say so explicitly rather than omitting the section
 
-### Requirement: Finish completes on working branch by default
-
-When OSF finish succeeds under default guidance, the finish worker MUST verify the approved change, archive it on the working branch so living behavioral specifications reconcile on that branch, commit the archival result on the working branch, and MAY push that working branch to its remote tracking branch when push is not waived. Default finish MUST NOT check out the repository default branch, MUST NOT merge the working branch into the default branch, and MUST NOT push the default branch unless the initiating human explicitly authorized default-branch integration in the same finish directive.
-
-#### Scenario: Default successful finish
-- **WHEN** finish runs without an explicit default-branch integration override
-- **AND** verification and archival succeed on the working branch
-- **THEN** living behavioral specifications are reconciled on the working branch
-- **AND** the finish worker pushes only the working branch when remote push is part of the finish directive and not waived
-
-#### Scenario: Explicit default-branch integration
-- **WHEN** the initiating human explicitly authorizes default-branch integration in the same finish directive
-- **THEN** the finish worker MAY merge the working branch into the default branch and push the default branch
-- **AND** MUST record that override in the finish debrief
-
-#### Scenario: Finish without remote push
-- **WHEN** the finish directive waives remote push
-- **THEN** finish MUST still complete archival reconciliation on the working branch
-- **AND** MUST NOT treat absence of remote push as failure when archival succeeded locally
-
 ### Requirement: Explore intent shaping is conversation-only
 
 When a worker is tasked solely with OSF explore intent shaping, the worker MUST limit durable output to conversation and MUST NOT create, edit, move, or delete any repository file, including OpenSpec change artifacts and authoritative behavioral specifications.
@@ -345,3 +305,67 @@ When a worker is tasked solely with OSF auto-refine orchestration, the worker MU
 - **WHEN** auto-refine stops because only core crossroads remain
 - **THEN** the worker MUST present crossroads to the human in conversation
 - **AND** MUST NOT archive or apply while waiting for answers
+
+### Requirement: Apply-complete composition
+
+OSF documentation and workers MUST treat archival reconciliation success as distinct from apply-complete when the approved task list includes operational delivery or live verification obligations. Apply-complete MUST require archive-complete plus class-appropriate evidence or authorized override for every non-deferred task.
+
+#### Scenario: Merge without operational proof
+
+- **WHEN** a change archives while non-deferred operational tasks lack evidence or authorized override
+- **THEN** OSF MUST NOT describe the apply unit as apply-complete
+- **AND** reviewers relying on the task list and debrief MUST be able to see either execution evidence or an abort blocker
+
+### Requirement: Apply-complete worktree gate
+
+OSF documentation and workers MUST treat archival reconciliation success as distinct from apply-complete when uncommitted or untracked worktree changes attributable to the apply unit remain unresolved. OSF MUST NOT describe an apply unit as apply-complete while those leftovers remain.
+
+#### Scenario: Merge with unresolved apply-attributable leftovers
+
+- **WHEN** a change archives while uncommitted or untracked worktree changes attributable to the apply unit remain
+- **THEN** OSF MUST NOT describe the apply unit as apply-complete
+- **AND** the finish debrief MUST surface those leftovers as unresolved hygiene rather than as an authorized success warning alone
+
+#### Scenario: Unrelated concurrent dirt does not deny apply-complete
+
+- **WHEN** the only remaining worktree dirt is attributed to unrelated concurrent work outside the apply unit
+- **AND** operational evidence obligations are otherwise satisfied
+- **THEN** OSF MAY describe the apply unit as apply-complete
+- **AND** the debrief MUST note the excluded paths so humans can see what was left untouched
+
+### Requirement: Archive-complete scope
+
+Archive-complete MUST mean living behavioral specifications are reconciled on the working branch through OSF archival and MUST NOT require integration into the repository default branch.
+
+#### Scenario: Archive without default-branch integration
+
+- **WHEN** archival reconciliation succeeds on the working branch without default-branch integration
+- **THEN** OSF MAY describe the unit as archive-complete
+- **AND** MUST NOT require default-branch integration for archive-complete labeling
+
+### Requirement: Finish archives on the working branch
+
+When OSF finish succeeds under default guidance, the finish worker MUST verify the approved change, archive on the working branch, commit the archival result there, and MAY push that branch when push is not waived.
+
+#### Scenario: Default successful finish
+
+- **WHEN** finish runs without an explicit default-branch integration override
+- **AND** verification and archival succeed on the working branch
+- **THEN** living behavioral specifications are reconciled on the working branch
+- **AND** the finish worker pushes only the working branch when remote push is part of the finish directive and not waived
+
+#### Scenario: Finish without remote push
+
+- **WHEN** the finish directive waives remote push
+- **THEN** finish MUST still complete archival reconciliation on the working branch
+- **AND** MUST NOT treat absence of remote push as failure when archival succeeded locally
+
+### Requirement: Finish default excludes default-branch integration
+
+Default finish MUST NOT check out the repository default branch, merge the working branch into it, or push the default branch unless the initiating human authorized default-branch integration in the same finish directive.
+
+#### Scenario: Explicit default-branch integration
+
+- **WHEN** the initiating human explicitly authorizes default-branch integration in the same finish directive
+- **THEN** the finish worker MAY merge the working branch into the default branch and push the default branch
+- **AND** MUST record that override in the finish debrief

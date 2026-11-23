@@ -10,12 +10,12 @@ Authorized exception for this change only: apply workers MAY edit **only** each 
 ## 2. Archive requirement splits
 
 - [x] 2.1 Run `npx @fission-ai/openspec@latest validate fix-living-spec-validate-warnings --type change` and fix structural issues until exit 0
-- [ ] 2.2 After tasks **1.1** and **1.2** are complete, archive via `osf-apply-finish` so REMOVED/ADDED deltas merge into `openspec/specs/openspec-flow-reference/spec.md`; verify removed headers are gone and five added requirements (with scenarios) are present
+- [x] 2.2 After tasks **1.1** and **1.2** are complete, archive via `osf-apply-finish` so REMOVED/ADDED deltas merge into `openspec/specs/openspec-flow-reference/spec.md`; verify removed headers are gone and five added requirements (with scenarios) are present
 
 ## 3. Validation evidence
 
-- [ ] 3.1 Run `npx @fission-ai/openspec@latest validate --specs` and confirm no Purpose-placeholder or requirement-length warnings on `openspec-flow-reference` or `openspec-flow-target-sync`; capture command output in finish verification notes
-- [ ] 3.2 Run `npx @fission-ai/openspec@latest validate --specs --strict` when supported; confirm exit 0 or document only unrelated strict warnings
+- [x] 3.1 Run `npx @fission-ai/openspec@latest validate --specs` and confirm no Purpose-placeholder or requirement-length warnings on `openspec-flow-reference` or `openspec-flow-target-sync`; capture command output in finish verification notes
+- [x] 3.2 Run `npx @fission-ai/openspec@latest validate --specs --strict` when supported; confirm exit 0 or document only unrelated strict warnings
 
 ## Explicitly deferred
 
