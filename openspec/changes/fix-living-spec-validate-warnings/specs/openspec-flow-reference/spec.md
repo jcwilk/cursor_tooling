@@ -18,7 +18,7 @@
 
 ### Requirement: Apply-complete composition
 
-Apply-complete MUST require archive-complete plus class-appropriate evidence or authorized override for every non-deferred task.
+OSF documentation and workers MUST treat archival reconciliation success as distinct from apply-complete when the approved task list includes operational delivery or live verification obligations. Apply-complete MUST require archive-complete plus class-appropriate evidence or authorized override for every non-deferred task.
 
 #### Scenario: Merge without operational proof
 
@@ -28,7 +28,7 @@ Apply-complete MUST require archive-complete plus class-appropriate evidence or 
 
 ### Requirement: Apply-complete worktree gate
 
-OSF MUST NOT describe an apply unit as apply-complete while uncommitted or untracked worktree changes attributable to the apply unit remain unresolved.
+OSF documentation and workers MUST treat archival reconciliation success as distinct from apply-complete when uncommitted or untracked worktree changes attributable to the apply unit remain unresolved. OSF MUST NOT describe an apply unit as apply-complete while those leftovers remain.
 
 #### Scenario: Merge with unresolved apply-attributable leftovers
 

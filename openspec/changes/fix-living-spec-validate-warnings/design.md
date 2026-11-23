@@ -55,7 +55,7 @@ OpenSpec documents that `## Purpose` in a delta applies only when a capability i
 
 ## Migration Plan
 
-Single apply on `main`: Purpose edits + archive change; verify with `validate --specs`.
+Single apply run on the **working branch already chosen when apply is invoked** (default: current branch): complete Purpose tasks, then archive this change on that branch; verify with `validate --specs` per tasks §3.
 
 ## Open Questions
 
