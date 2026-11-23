@@ -1,7 +1,7 @@
 # openspec-flow-reference Specification
 
 ## Purpose
-TBD - created by archiving change init-normative-openspec-flow-specs. Update Purpose after archive.
+This capability governs normative OSF reference-bundle workflow: proposal and apply lanes, delegated finish and abort workers, refine and auto-refine boundaries, operational task evidence, and human-facing change debrief structure.
 
 ## Requirements
 

@@ -1,7 +1,7 @@
 # openspec-flow-target-sync Specification
 
 ## Purpose
-TBD - created by archiving change init-normative-openspec-flow-specs. Update Purpose after archive.
+This capability governs propagating OSF reference integration assets into consumer projects, version-marker parity after upgrades, and exclusions for reference-only install tooling and bundle release history.
 
 ## Requirements
 
