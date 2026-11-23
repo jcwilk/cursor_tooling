@@ -32,6 +32,8 @@ OpenSpec documents that `## Purpose` in a delta applies only when a capability i
 
 **Rationale:** Matches OpenSpec validator messaging and OSF discipline (living specs change through approved apply + archive).
 
+**Apply authorization:** Tasks 1.1–1.2 are an explicit, change-scoped exception to default “no hand edits under `openspec/specs/`” in apply agents: workers MAY edit **only** the `## Purpose` section in the two named living spec files for this change. Requirement reconciliation for splits remains archive-only via task 2.2.
+
 ### Split strategy
 
 **Choice:** REMOVED the two long requirements with migration notes; ADDED shorter replacements that own the same scenarios (copy scenario blocks verbatim unless a trivial header tweak helps cohesion).
@@ -40,11 +42,11 @@ OpenSpec documents that `## Purpose` in a delta applies only when a capability i
 
 ### Finish split shape
 
-**Choice:** Two ADDED requirements: (1) working-branch archive, commit, optional push; (2) default prohibition on default-branch integration unless same-message authorization. Four scenarios map to these two blocks as today.
+**Choice:** Two ADDED requirements: (1) working-branch archive, commit, optional push; (2) default prohibition on default-branch integration unless same-message authorization. The three scenarios from **Finish completes on working branch by default** map to these two headers (default successful finish and finish without remote push on the first; explicit default-branch integration on the second).
 
 ### Apply-complete split shape
 
-**Choice:** Four ADDED requirements: (1) apply-complete is not archive-complete alone; (2) operational evidence gate; (3) worktree leftover gate; (4) short archive-complete definition (no default-branch requirement). Four existing scenarios map 1:1.
+**Choice:** Three ADDED requirements: **Apply-complete composition** (archive-complete plus operational evidence; carries **Merge without operational proof**), **Apply-complete worktree gate** (the two worktree scenarios from the removed requirement), **Archive-complete scope** (short definition plus new **Archive without default-branch integration** derived from former body text—not a fourth split header).
 
 ## Risks / Trade-offs
 

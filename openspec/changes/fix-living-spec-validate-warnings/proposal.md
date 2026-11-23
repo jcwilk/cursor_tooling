@@ -23,6 +23,7 @@ No bundle version bump, skill edits, or process changes unless a task discovers 
 ### Modified Capabilities
 
 - `openspec-flow-reference`: Split two oversized requirements into shorter siblings; scenarios and externally visible behavior unchanged.
+- `openspec-flow-target-sync`: Purpose text only (living-spec edit during apply; no requirement delta).
 
 ## Impact
 
